@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CMS | Leave Management</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7fc; }
+    
+    
+    
+    .main-content {
+      margin-left: 280px;
+      padding: 30px 40px;
+    }
+    
+    .stat-card {
+      background: white;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      transition: transform 0.2s;
+    }
+    
+    .stat-card:hover { transform: translateY(-5px); }
+    
+    .form-card {
+      border-radius: 20px;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+    
+    .form-card .card-header {
+      background: #f8fafc;
+      padding: 20px;
+      border-bottom: 1px solid #eef2f6;
+    }
+    
+    .premium-table {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      width: 100%;
+    }
+    
+    .premium-table thead th {
+      background: #f8fafc;
+      padding: 15px;
+      font-weight: 600;
+    }
+    
+    .premium-table tbody td {
+      padding: 15px;
+      vertical-align: middle;
+    }
+    
+    .status-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-approved { background: #d4edda; color: #155724; }
+    .status-rejected { background: #f8d7da; color: #721c24; }
+
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .main-content { margin-left: 0; padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+    <div id="sidebar-container"></div>
+
+
+  <div class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h3><i class="fas fa-umbrella-beach me-2" style="color: #2c7da0;"></i> Leave Management</h3>
+        <p class="text-muted">Manage student leave requests and track attendance integration</p>
+      </div>
+      <div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#applyLeaveModal">
+          <i class="fas fa-plus"></i> Apply for Leave (Student)
+        </button>
+      </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between">
+            <div>
+              <p class="text-muted mb-1">Pending Requests</p>
+              <h3 id="pendingCount">0</h3>
+            </div>
+            <i class="fas fa-clock fa-2x text-warning"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between">
+            <div>
+              <p class="text-muted mb-1">Approved Leaves</p>
+              <h3 id="approvedCount">0</h3>
+            </div>
+            <i class="fas fa-check-circle fa-2x text-success"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between">
+            <div>
+              <p class="text-muted mb-1">Rejected Leaves</p>
+              <h3 id="rejectedCount">0</h3>
+            </div>
+            <i class="fas fa-times-circle fa-2x text-danger"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div class="d-flex justify-content-between">
+            <div>
+              <p class="text-muted mb-1">Total Requests</p>
+              <h3 id="totalCount">0</h3>
+            </div>
+            <i class="fas fa-chart-line fa-2x text-info"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="form-card">
+      <div class="card-header">
+        <h5><i class="fas fa-filter"></i> Filter Leaves</h5>
+      </div>
+      <div class="p-4">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <select id="statusFilter" class="form-select" onchange="loadLeaves()">
+              <option value="">All Status</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <select id="courseFilter" class="form-select" onchange="loadLeaves()">
+              <option value="">All Courses</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <input type="date" id="fromDate" class="form-control" placeholder="From Date">
+          </div>
+          <div class="col-md-3">
+            <input type="date" id="toDate" class="form-control" placeholder="To Date">
+            <button onclick="loadLeaves()" class="btn btn-primary mt-2 w-100">Apply Filter</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leave Requests Table -->
+    <div class="form-card">
+      <div class="card-header">
+        <h5><i class="fas fa-list"></i> Leave Requests</h5>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="premium-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Course</th>
+              <th>Reason</th>
+              <th>From Date</th>
+              <th>To Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="leaveTable">
+            <tr><td colspan="7" class="text-center">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Apply Leave Modal -->
+  <div class="modal fade" id="applyLeaveModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Apply for Leave</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label>Select Student</label>
+            <select id="applyStudentId" class="form-select" required>
+              <option value="">Select Student</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label>Select Staff/Advisor</label>
+            <select id="applyStaffId" class="form-select" required>
+              <option value="">Select Staff</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label>Select Course</label>
+            <select id="applyCourseId" class="form-select" required>
+              <option value="">Select Course</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label>Reason for Leave</label>
+            <textarea id="applyReason" class="form-control" rows="3" placeholder="Please provide reason for leave..."></textarea>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <label>From Date</label>
+              <input type="date" id="applyFromDate" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label>To Date</label>
+              <input type="date" id="applyToDate" class="form-control">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="submitLeaveApplication()">Submit Application</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Approve/Reject Modal -->
+  <div class="modal fade" id="actionModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Update Leave Status</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="actionLeaveId">
+          <div class="mb-3">
+            <label>Status</label>
+            <select id="actionStatus" class="form-select">
+              <option value="Approved">Approve</option>
+              <option value="Rejected">Reject</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label>Remarks (Optional)</label>
+            <textarea id="actionRemarks" class="form-control" rows="2" placeholder="Add remarks..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="updateLeaveStatus()">Update</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const BASE_URL = "http://localhost:8000";
+
+    // Load leaves with filters
+    async function loadLeaves() {
+      const token = localStorage.getItem("token");
+      const status = document.getElementById("statusFilter").value;
+      const courseId = document.getElementById("courseFilter").value;
+      const fromDate = document.getElementById("fromDate").value;
+      const toDate = document.getElementById("toDate").value;
+      
+      let url = `${BASE_URL}/api/leaves?`;
+      if (status) url += `status=${status}&`;
+      if (courseId) url += `courseId=${courseId}&`;
+      if (fromDate) url += `fromDate=${fromDate}&`;
+      if (toDate) url += `toDate=${toDate}&`;
+      
+      const res = await fetch(url, { headers: { Authorization: token } });
+      if (res.ok) {
+        const leaves = await res.json();
+        renderLeaves(leaves);
+        loadStatistics();
+      }
+    }
+
+    function renderLeaves(leaves) {
+      const tbody = document.getElementById("leaveTable");
+      if (!leaves.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center">No leave requests found</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = leaves.map(leave => `
+        <tr>
+          <td>${escapeHtml(leave.studentId?.name || 'N/A')}<br><small class="text-muted">${leave.studentId?.email || ''}</small></td>
+          <td>${escapeHtml(leave.courseId?.name || 'N/A')}<br><small>${leave.courseId?.code || ''}</small></td>
+          <td>${escapeHtml(leave.reason)}</td>
+          <td>${new Date(leave.fromDate).toLocaleDateString()}</td>
+          <td>${new Date(leave.toDate).toLocaleDateString()}</td>
+          <td><span class="status-badge status-${leave.status.toLowerCase()}">${leave.status}</span></td>
+          <td>
+            ${leave.status === 'Pending' ? `
+              <button class="btn btn-sm btn-success me-1" onclick="openActionModal('${leave._id}', 'Approved')">
+                <i class="fas fa-check"></i> Approve
+              </button>
+              <button class="btn btn-sm btn-danger" onclick="openActionModal('${leave._id}', 'Rejected')">
+                <i class="fas fa-times"></i> Reject
+              </button>
+            ` : `
+              <span class="text-muted">Reviewed by: ${leave.reviewedBy?.name || 'System'}</span>
+            `}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadStatistics() {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BASE_URL}/api/leaves/statistics`, {
+        headers: { Authorization: token }
+      });
+      if (res.ok) {
+        const stats = await res.json();
+        document.getElementById("pendingCount").innerText = stats.pending;
+        document.getElementById("approvedCount").innerText = stats.approved;
+        document.getElementById("rejectedCount").innerText = stats.rejected;
+        document.getElementById("totalCount").innerText = stats.total;
+      }
+    }
+
+    async function loadCourses() {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BASE_URL}/api/departments/course`, {
+        headers: { Authorization: token }
+      });
+      if (res.ok) {
+        const courses = await res.json();
+        const courseFilter = document.getElementById("courseFilter");
+        const applyCourse = document.getElementById("applyCourseId");
+        
+        const options = '<option value="">All Courses</option>' + courses.map(c => `<option value="${c._id}">${c.name}</option>`).join('');
+        courseFilter.innerHTML = options;
+        applyCourse.innerHTML = '<option value="">Select Course</option>' + courses.map(c => `<option value="${c._id}">${c.name}</option>`).join('');
+      }
+    }
+
+    async function loadStudents() {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BASE_URL}/api/students`, {
+        headers: { Authorization: token }
+      });
+      if (res.ok) {
+        const students = await res.json();
+        const applyStudent = document.getElementById("applyStudentId");
+        applyStudent.innerHTML = '<option value="">Select Student</option>' + students.map(s => `<option value="${s._id}">${s.name} (${s.email})</option>`).join('');
+      }
+    }
+
+    async function loadStaff() {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BASE_URL}/api/staff`, {
+        headers: { Authorization: token }
+      });
+      if (res.ok) {
+        const staff = await res.json();
+        const applyStaff = document.getElementById("applyStaffId");
+        applyStaff.innerHTML = '<option value="">Select Staff/Advisor</option>' + staff.map(s => `<option value="${s._id}">${s.name}</option>`).join('');
+      }
+    }
+
+    async function submitLeaveApplication() {
+      const studentId = document.getElementById("applyStudentId").value;
+      const staffId = document.getElementById("applyStaffId").value;
+      const courseId = document.getElementById("applyCourseId").value;
+      const reason = document.getElementById("applyReason").value;
+      const fromDate = document.getElementById("applyFromDate").value;
+      const toDate = document.getElementById("applyToDate").value;
+      
+      if (!studentId || !staffId || !courseId || !reason || !fromDate || !toDate) {
+        alert("Please fill all fields");
+        return;
+      }
+      
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BASE_URL}/api/leaves`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: token
+        },
+        body: JSON.stringify({ studentId, staffId, courseId, reason, fromDate, toDate })
+      });
+      
+      if (res.ok) {
+        alert("Leave application submitted successfully!");
+        bootstrap.Modal.getInstance(document.getElementById("applyLeaveModal")).hide();
+        loadLeaves();
+        // Clear form
+        document.getElementById("applyReason").value = "";
+        document.getElementById("applyFromDate").value = "";
+        document.getElementById("applyToDate").value = "";
+      } else {
+        const error = await res.json();
+        alert(error.error || "Failed to submit leave application");
+      }
+    }
+
+    function openActionModal(leaveId, status) {
+      document.getElementById("actionLeaveId").value = leaveId;
+      document.getElementById("actionStatus").value = status;
+      new bootstrap.Modal(document.getElementById("actionModal")).show();
+    }
+
+    async function updateLeaveStatus() {
+      const leaveId = document.getElementById("actionLeaveId").value;
+      const status = document.getElementById("actionStatus").value;
+      const remarks = document.getElementById("actionRemarks").value;
+      
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BASE_URL}/api/leaves/${leaveId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: token
+        },
+        body: JSON.stringify({ status, remarks })
+      });
+      
+      if (res.ok) {
+        alert(`Leave ${status.toLowerCase()} successfully!`);
+        bootstrap.Modal.getInstance(document.getElementById("actionModal")).hide();
+        loadLeaves();
+        document.getElementById("actionRemarks").value = "";
+      } else {
+        const error = await res.json();
+        alert(error.error || "Failed to update leave status");
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+      });
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+
+    // Initialize
+    document.addEventListener("DOMContentLoaded", async () => {
+      const token = localStorage.getItem("token");
+      const role = localStorage.getItem("userRole");
+      
+      if (!token) {
+        window.location.href = "login.html";
+        return;
+      }
+      
+      // Restrict student access
+      if (role === 'student') {
+        alert("Access denied. Students cannot access leave management.");
+        window.location.href = "dashboard.html";
+        return;
+      }
+      
+      await loadCourses();
+      await loadStudents();
+      await loadStaff();
+      await loadLeaves();
+    });
+  </script>
+    <script src="/client/admin/components/sidebar.js"></script>
+
+</body>
+</html>

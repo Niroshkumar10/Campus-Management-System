@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CMS | Department Management</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    /* Keep all existing styles from previous version */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f7fc;
+      overflow-x: hidden;
+    }
+
+
+    .main-content {
+      margin-left: 280px;
+      padding: 30px 40px;
+      min-height: 100vh;
+    }
+
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-header h3 {
+      font-weight: 700;
+      color: #1a2c3e;
+      font-size: 1.9rem;
+    }
+
+    .page-header p {
+      color: #5f7f9a;
+      margin-top: 6px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      transition: transform 0.2s;
+      border: none;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+
+    .stat-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1a2c3e;
+    }
+
+    .form-card {
+      border-radius: 28px;
+      border: none;
+      background: white;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.05);
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+
+    .form-card .card-header {
+      background: #f9fbfd;
+      padding: 20px 28px;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .form-card .card-header h5 {
+      font-weight: 700;
+      color: #1e3b4f;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .form-body {
+      padding: 28px;
+    }
+
+    .form-control-custom, .form-select-custom {
+      border-radius: 18px;
+      border: 1.5px solid #e2e8f0;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+
+    .form-control-custom:focus, .form-select-custom:focus {
+      border-color: #2c7da0;
+      box-shadow: 0 0 0 4px rgba(44,125,160,0.15);
+    }
+
+    .btn-primary-premium {
+      background: linear-gradient(95deg, #1f6e8c, #2c7da0);
+      border: none;
+      border-radius: 40px;
+      padding: 12px 24px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .btn-primary-premium:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(31,110,140,0.3);
+    }
+
+    .btn-success-premium {
+      background: linear-gradient(95deg, #2c7a4d, #38a169);
+      border: none;
+      border-radius: 40px;
+      padding: 12px 24px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .btn-success-premium:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(44,122,77,0.3);
+    }
+
+    .dept-card {
+      background: white;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      transition: all 0.3s;
+      border: 1px solid #eef2f6;
+    }
+
+    .dept-card:hover {
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      transform: translateY(-3px);
+    }
+
+    .dept-code {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .course-item {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      transition: all 0.2s;
+      border-left: 3px solid #2c7da0;
+    }
+
+    .course-item:hover {
+      background: #f1f5f9;
+      transform: translateX(5px);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px;
+      color: #7e95aa;
+    }
+
+    .toast-notify {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      z-index: 1100;
+      min-width: 260px;
+    }
+
+    @media (max-width: 768px) {
+      .admin-sidebar {
+        transform: translateX(-100%);
+        width: 260px;
+      }
+      .main-content {
+        margin-left: 0;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+  <div id="sidebar-container"></div>
+
+
+<!-- Main content -->
+<div class="main-content">
+  <div class="page-header">
+    <h3><i class="fas fa-building me-2" style="color: #2c7da0;"></i> Department Management</h3>
+    <p>Manage academic departments, courses, and view department statistics.</p>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="row mb-4">
+    <div class="col-md-4 mb-3">
+      <div class="stat-card">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="text-muted mb-1">Total Departments</p>
+            <h3 class="stat-number" id="totalDepts">0</h3>
+          </div>
+          <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+            <i class="fas fa-building"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-3">
+      <div class="stat-card">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="text-muted mb-1">Total Courses</p>
+            <h3 class="stat-number" id="totalCourses">0</h3>
+          </div>
+          <div class="stat-icon bg-success bg-opacity-10 text-success">
+            <i class="fas fa-book"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-3">
+      <div class="stat-card">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="text-muted mb-1">Active Departments</p>
+            <h3 class="stat-number" id="activeDepts">0</h3>
+          </div>
+          <div class="stat-icon bg-info bg-opacity-10 text-info">
+            <i class="fas fa-check-circle"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Add Department Section -->
+    <div class="col-lg-6">
+      <div class="card form-card">
+        <div class="card-header">
+          <h5><i class="fas fa-plus-circle"></i> Add New Department</h5>
+        </div>
+        <div class="form-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Department Name *</label>
+            <input type="text" id="deptName" class="form-control form-control-custom" placeholder="e.g., Computer Science">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Department Code *</label>
+            <input type="text" id="deptCode" class="form-control form-control-custom" placeholder="e.g., CSE">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description</label>
+            <textarea id="deptDesc" class="form-control form-control-custom" rows="3" placeholder="Brief description of the department..."></textarea>
+          </div>
+          <button onclick="addDepartment()" class="btn btn-primary-premium w-100">
+            <i class="fas fa-save me-2"></i> Create Department
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Course Section -->
+    <div class="col-lg-6">
+      <div class="card form-card">
+        <div class="card-header">
+          <h5><i class="fas fa-graduation-cap"></i> Add New Course</h5>
+        </div>
+        <div class="form-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Course Name *</label>
+            <input type="text" id="courseName" class="form-control form-control-custom" placeholder="e.g., Data Structures">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Course Code</label>
+            <input type="text" id="courseCode" class="form-control form-control-custom" placeholder="e.g., CS201">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Department *</label>
+            <select id="deptSelect" class="form-select form-select-custom">
+              <option value="">Select Department</option>
+            </select>
+          </div>
+          <button onclick="addCourse()" class="btn btn-success-premium w-100">
+            <i class="fas fa-plus-circle me-2"></i> Add Course
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Departments & Courses Display -->
+  <div class="row mt-4">
+    <div class="col-lg-6">
+      <div class="card form-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5><i class="fas fa-list"></i> Departments</h5>
+          <i class="fas fa-building text-secondary"></i>
+        </div>
+        <div class="form-body" id="deptList" style="max-height: 500px; overflow-y: auto;">
+          <div class="empty-state">Loading departments...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card form-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5><i class="fas fa-book-open"></i> All Courses</h5>
+          <i class="fas fa-graduation-cap text-secondary"></i>
+        </div>
+        <div class="form-body" id="courseList" style="max-height: 500px; overflow-y: auto;">
+          <div class="empty-state">Loading courses...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification container -->
+<div class="toast-notify" id="toastMsg"></div>
+
+<script>
+  const BASE_URL = "http://localhost:8000";
+  let departmentsCache = [];
+  let coursesCache = [];
+
+  // Show toast message
+  function showToast(message, type = "success") {
+    const toastDiv = document.getElementById("toastMsg");
+    const bgClass = type === "success" ? "bg-success" : "bg-danger";
+    toastDiv.innerHTML = `
+      <div class="toast align-items-center text-white ${bgClass} border-0 show" role="alert" style="display: block;">
+        <div class="d-flex">
+          <div class="toast-body">
+            <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle'} me-2"></i> ${message}
+          </div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="this.parentElement.parentElement.remove()"></button>
+        </div>
+      </div>
+    `;
+    setTimeout(() => {
+      const toast = toastDiv.querySelector(".toast");
+      if (toast) toast.remove();
+    }, 2800);
+  }
+
+  // Load departments with error handling
+  async function loadDepartments() {
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "../login.html";
+        return;
+      }
+      
+      const res = await fetch(`${BASE_URL}/api/departments`, {
+        headers: { Authorization: token }
+      });
+      
+      if (res.status === 401) {
+        localStorage.clear();
+        window.location.href = "../login.html";
+        return;
+      }
+      
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || "Failed to load departments");
+      }
+      
+      const data = await res.json();
+      departmentsCache = Array.isArray(data) ? data : [];
+      renderDepartments(departmentsCache);
+      updateDepartmentSelect(departmentsCache);
+      updateStats();
+    } catch (error) {
+      console.error("Error loading departments:", error);
+      showToast(error.message, "danger");
+      document.getElementById("deptList").innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle me-2"></i> Failed to load departments</div>';
+      departmentsCache = [];
+    }
+  }
+
+  // Render departments
+  function renderDepartments(departments) {
+    const deptContainer = document.getElementById("deptList");
+    if (!departments || departments.length === 0) {
+      deptContainer.innerHTML = '<div class="empty-state"><i class="fas fa-folder-open me-2"></i> No departments found. Create your first department!</div>';
+      return;
+    }
+
+    let html = '';
+    departments.forEach(dept => {
+      const courseCount = coursesCache.filter(c => {
+        const deptId = c.departmentId?._id || c.departmentId;
+        return deptId === dept._id;
+      }).length;
+      
+      html += `
+        <div class="dept-card">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <h6 class="mb-1 fw-bold">${escapeHtml(dept.name)}</h6>
+              <span class="dept-code">${escapeHtml(dept.code)}</span>
+            </div>
+            <button onclick="deleteDepartment('${dept._id}')" class="btn btn-sm btn-outline-danger">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+          ${dept.description ? `<p class="text-muted small mb-2">${escapeHtml(dept.description)}</p>` : ''}
+          <div class="mt-2">
+            <small class="text-muted">
+              <i class="fas fa-book me-1"></i> ${courseCount} Course${courseCount !== 1 ? 's' : ''}
+            </small>
+          </div>
+        </div>
+      `;
+    });
+    deptContainer.innerHTML = html;
+  }
+
+  // Update department select dropdown
+  function updateDepartmentSelect(departments) {
+    const select = document.getElementById("deptSelect");
+    if (!select) return;
+    
+    select.innerHTML = '<option value="">Select Department</option>';
+    if (departments && departments.length > 0) {
+      departments.forEach(dept => {
+        select.innerHTML += `<option value="${dept._id}">${dept.name} (${dept.code})</option>`;
+      });
+    }
+  }
+
+  // Add department
+  async function addDepartment() {
+    const name = document.getElementById("deptName").value.trim();
+    const code = document.getElementById("deptCode").value.trim().toUpperCase();
+    const description = document.getElementById("deptDesc").value.trim();
+
+    if (!name || !code) {
+      showToast("Department name and code are required", "danger");
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+    try {
+      const res = await fetch(`${BASE_URL}/api/departments`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: token
+        },
+        body: JSON.stringify({ name, code, description })
+      });
+
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || "Failed to add department");
+      }
+      
+      showToast(`Department "${name}" added successfully!`, "success");
+      document.getElementById("deptName").value = "";
+      document.getElementById("deptCode").value = "";
+      document.getElementById("deptDesc").value = "";
+      await loadDepartments();
+    } catch (error) {
+      console.error("Error adding department:", error);
+      showToast(error.message, "danger");
+    }
+  }
+
+  // Delete department
+  async function deleteDepartment(id) {
+    if (!confirm("Are you sure you want to delete this department? This will also delete all associated courses.")) return;
+    
+    const token = localStorage.getItem("token");
+    try {
+      const res = await fetch(`${BASE_URL}/api/departments/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: token }
+      });
+      
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || "Failed to delete department");
+      }
+      
+      showToast("Department deleted successfully", "success");
+      await loadDepartments();
+      await loadCourses();
+    } catch (error) {
+      console.error("Error deleting department:", error);
+      showToast(error.message, "danger");
+    }
+  }
+
+  // Add course
+  async function addCourse() {
+    const name = document.getElementById("courseName").value.trim();
+    const code = document.getElementById("courseCode").value.trim().toUpperCase();
+    const departmentId = document.getElementById("deptSelect").value;
+
+    if (!name || !departmentId) {
+      showToast("Course name and department are required", "danger");
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+    try {
+      const res = await fetch(`${BASE_URL}/api/departments/course`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: token
+        },
+        body: JSON.stringify({ name, code, departmentId })
+      });
+
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || "Failed to add course");
+      }
+      
+      showToast(`Course "${name}" added successfully!`, "success");
+      document.getElementById("courseName").value = "";
+      document.getElementById("courseCode").value = "";
+      await loadCourses();
+    } catch (error) {
+      console.error("Error adding course:", error);
+      showToast(error.message, "danger");
+    }
+  }
+
+  // Load courses with error handling
+  async function loadCourses() {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BASE_URL}/api/departments/course`, {
+        headers: { Authorization: token }
+      });
+      
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || "Failed to load courses");
+      }
+      
+      const data = await res.json();
+      coursesCache = Array.isArray(data) ? data : [];
+      renderCourses(coursesCache);
+      updateStats();
+    } catch (error) {
+      console.error("Error loading courses:", error);
+      showToast(error.message, "danger");
+      document.getElementById("courseList").innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle me-2"></i> Failed to load courses</div>';
+      coursesCache = [];
+    }
+  }
+
+  // Render courses
+  function renderCourses(courses) {
+    const courseContainer = document.getElementById("courseList");
+    if (!courses || courses.length === 0) {
+      courseContainer.innerHTML = '<div class="empty-state"><i class="fas fa-book-open me-2"></i> No courses found. Add your first course!</div>';
+      return;
+    }
+
+    let html = '';
+    courses.forEach(course => {
+      const deptName = course.departmentId?.name || 'Unknown Department';
+      const deptCode = course.departmentId?.code || '';
+      html += `
+        <div class="course-item">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h6 class="mb-1 fw-bold">${escapeHtml(course.name)}</h6>
+              ${course.code ? `<small class="text-muted">Code: ${escapeHtml(course.code)}</small><br>` : ''}
+              <small class="text-primary">
+                <i class="fas fa-building me-1"></i> ${escapeHtml(deptName)} ${deptCode ? `(${deptCode})` : ''}
+              </small>
+            </div>
+            <button onclick="deleteCourse('${course._id}')" class="btn btn-sm btn-outline-danger">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    });
+    courseContainer.innerHTML = html;
+  }
+
+  // Delete course
+  async function deleteCourse(id) {
+    if (!confirm("Are you sure you want to delete this course?")) return;
+    
+    const token = localStorage.getItem("token");
+    try {
+      const res = await fetch(`${BASE_URL}/api/departments/course/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: token }
+      });
+      
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || "Failed to delete course");
+      }
+      
+      showToast("Course deleted successfully", "success");
+      await loadCourses();
+      await loadDepartments(); // Reload departments to update course counts
+    } catch (error) {
+      console.error("Error deleting course:", error);
+      showToast(error.message, "danger");
+    }
+  }
+
+  // Update statistics
+  function updateStats() {
+    document.getElementById("totalDepts").innerText = departmentsCache.length;
+    document.getElementById("totalCourses").innerText = coursesCache.length;
+    document.getElementById("activeDepts").innerText = departmentsCache.filter(d => d.active !== false).length;
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  // Logout
+  function logout() {
+    localStorage.clear();
+    window.location.href = "../login.html";
+  }
+
+  // Initialize
+  document.addEventListener("DOMContentLoaded", async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      window.location.href = "../login.html";
+      return;
+    }
+    await loadDepartments();
+    await loadCourses();
+  });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/client/admin/components/sidebar.js"></script>
+
+</body>
+</html>

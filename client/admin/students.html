@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CMS | Student Management</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f7fc;
+      overflow-x: hidden;
+    }
+
+
+    /* Main content area */
+    .main-content {
+      margin-left: 280px;
+      padding: 30px 40px;
+      min-height: 100vh;
+    }
+
+    /* Page header */
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-header h3 {
+      font-weight: 700;
+      color: #1a2c3e;
+      font-size: 1.9rem;
+    }
+
+    .page-header p {
+      color: #5f7f9a;
+      margin-top: 6px;
+    }
+
+    /* Cards */
+    .form-card {
+      border-radius: 28px;
+      border: none;
+      background: white;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.05);
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+
+    .form-card .card-header {
+      background: #f9fbfd;
+      padding: 20px 28px;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .form-card .card-header h5 {
+      font-weight: 700;
+      color: #1e3b4f;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .form-body {
+      padding: 28px;
+    }
+
+    .form-control-custom, .form-select-custom {
+      border-radius: 18px;
+      border: 1.5px solid #e2e8f0;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+
+    .form-control-custom:focus, .form-select-custom:focus {
+      border-color: #2c7da0;
+      box-shadow: 0 0 0 4px rgba(44,125,160,0.15);
+    }
+
+    .btn-primary-premium {
+      background: linear-gradient(95deg, #1f6e8c, #2c7da0);
+      border: none;
+      border-radius: 40px;
+      padding: 12px 24px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .btn-primary-premium:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(31,110,140,0.3);
+    }
+
+    /* Table premium style */
+    .premium-table {
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.03);
+      width: 100%;
+    }
+
+    .premium-table thead th {
+      background: #f8fafc;
+      padding: 18px 20px;
+      font-weight: 600;
+      color: #1e4058;
+      border-bottom: 2px solid #e6edf2;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .premium-table tbody td {
+      padding: 16px 20px;
+      vertical-align: middle;
+      border-bottom: 1px solid #f0f4f8;
+      color: #2c4b66;
+      font-weight: 500;
+    }
+
+    .premium-table tbody tr:hover {
+      background: #fafeff;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-edit-sm {
+      background: #ffc10720;
+      border: none;
+      color: #b26a00;
+      border-radius: 40px;
+      padding: 6px 16px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .btn-edit-sm:hover {
+      background: #ffc107;
+      color: #2c2c2c;
+    }
+
+    .btn-delete-sm {
+      background: #dc354520;
+      border: none;
+      color: #b02a37;
+      border-radius: 40px;
+      padding: 6px 16px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .btn-delete-sm:hover {
+      background: #dc3545;
+      color: white;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px;
+      color: #7e95aa;
+    }
+
+    .toast-notify {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      z-index: 1100;
+      min-width: 260px;
+    }
+
+    @media (max-width: 768px) {
+      .admin-sidebar {
+        transform: translateX(-100%);
+        width: 260px;
+      }
+      .main-content {
+        margin-left: 0;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+  <div id="sidebar-container"></div>
+
+
+<!-- Main content -->
+<div class="main-content">
+  <div class="page-header">
+    <h3><i class="fas fa-users me-2" style="color: #2c7da0;"></i> Student Management</h3>
+    <p>Manage all enrolled students, add new records, edit or remove entries seamlessly.</p>
+  </div>
+
+  <!-- Add / Edit Student Card -->
+  <div class="card form-card">
+    <div class="card-header">
+      <h5><i class="fas fa-user-plus"></i> <span id="formTitle">Add New Student</span></h5>
+    </div>
+    <div class="form-body">
+      <div class="row g-4">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Full Name *</label>
+          <input type="text" id="name" class="form-control form-control-custom" placeholder="e.g., Olivia Chen">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Email Address *</label>
+          <input type="email" id="email" class="form-control form-control-custom" placeholder="student@example.com">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Department *</label>
+          <select id="departmentId" class="form-select form-select-custom">
+            <option value="">Select Department</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Year / Semester</label>
+          <input type="text" id="year" class="form-control form-control-custom" placeholder="Freshman, 2nd Year, etc.">
+        </div>
+        <div class="col-12 mt-3 d-flex gap-3">
+          <button onclick="addOrUpdateStudent()" class="btn btn-primary-premium px-4" id="submitBtn">
+            <i class="fas fa-save me-2"></i> Save Student
+          </button>
+          <button onclick="resetForm()" class="btn btn-outline-secondary rounded-pill px-4" id="cancelBtn" style="display: none;">
+            <i class="fas fa-times me-2"></i> Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Students List Table -->
+  <div class="card form-card p-0">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5><i class="fas fa-list-ul"></i> All Students</h5>
+      <span class="badge bg-info text-dark rounded-pill px-3 py-2" id="studentCount">0 Students</span>
+    </div>
+    <div style="overflow-x: auto;">
+      <table class="premium-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Department</th>
+            <th>Year</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentTable">
+          <tr>
+            <td colspan="5" class="empty-state">Loading students...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification container -->
+<div class="toast-notify" id="toastMsg"></div>
+
+<script>
+  const BASE_URL = "http://localhost:8000";
+  let editId = null;
+  let allStudentsCache = [];
+  let departmentsCache = [];
+
+  // Show toast message
+  function showToast(message, type = "success") {
+    const toastDiv = document.getElementById("toastMsg");
+    const bgClass = type === "success" ? "bg-success" : "bg-danger";
+    toastDiv.innerHTML = `
+      <div class="toast align-items-center text-white ${bgClass} border-0 show" role="alert" style="display: block;">
+        <div class="d-flex">
+          <div class="toast-body">
+            <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle'} me-2"></i> ${message}
+          </div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" onclick="this.parentElement.parentElement.remove()"></button>
+        </div>
+      </div>
+    `;
+    setTimeout(() => {
+      const toast = toastDiv.querySelector(".toast");
+      if (toast) toast.remove();
+    }, 2800);
+  }
+
+  // Load departments for dropdown
+  async function loadDepartments() {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BASE_URL}/api/departments`, {
+        headers: { Authorization: token }
+      });
+      if (res.ok) {
+        departmentsCache = await res.json();
+        const select = document.getElementById("departmentId");
+        select.innerHTML = '<option value="">Select Department</option>';
+        departmentsCache.forEach(dept => {
+          select.innerHTML += `<option value="${dept._id}">${dept.name}</option>`;
+        });
+      }
+    } catch (error) {
+      console.error("Error loading departments:", error);
+    }
+  }
+
+  // Load all students
+  async function loadStudents() {
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "../login.html";
+        return;
+      }
+      const res = await fetch(`${BASE_URL}/api/students`, {
+        headers: { Authorization: token }
+      });
+      if (res.status === 401 || res.status === 403) {
+        localStorage.clear();
+        window.location.href = "../login.html";
+        return;
+      }
+      const data = await res.json();
+      allStudentsCache = Array.isArray(data) ? data : [];
+      renderStudentTable(allStudentsCache);
+      updateStudentCount(allStudentsCache.length);
+    } catch (error) {
+      console.error("Load error:", error);
+      document.getElementById("studentTable").innerHTML = `<tr><td colspan="5" class="empty-state">⚠️ Failed to load students. Check server connection.</td></tr>`;
+    }
+  }
+
+  // Render student table with department names
+  function renderStudentTable(students) {
+    const tbody = document.getElementById("studentTable");
+    if (!students || students.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="empty-state"><i class="fas fa-user-slash me-2"></i> No students found. Add your first student above.</td></tr>`;
+      return;
+    }
+    
+    let rows = "";
+    students.forEach(student => {
+      // Get department name from departmentId (populated or from cache)
+      let departmentName = "—";
+      if (student.departmentId) {
+        if (typeof student.departmentId === 'object' && student.departmentId.name) {
+          departmentName = student.departmentId.name;
+        } else if (departmentsCache.length > 0) {
+          const dept = departmentsCache.find(d => d._id === student.departmentId);
+          departmentName = dept ? dept.name : student.departmentId;
+        } else {
+          departmentName = student.departmentId.name || student.departmentId;
+        }
+      }
+      
+      rows += `
+        <tr>
+          <td><i class="fas fa-user-circle me-2 text-secondary"></i>${escapeHtml(student.name)}</td>
+          <td>${escapeHtml(student.email)}</td>
+          <td><span class="badge bg-light text-dark">${escapeHtml(departmentName)}</span></td>
+          <td>${escapeHtml(student.year) || '—'}</td>
+          <td class="action-buttons">
+            <button class="btn-edit-sm" onclick="editStudent('${student._id}')">
+              <i class="fas fa-edit me-1"></i> Edit
+            </button>
+            <button class="btn-delete-sm" onclick="deleteStudentHandler('${student._id}')">
+              <i class="fas fa-trash-alt me-1"></i> Delete
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+    tbody.innerHTML = rows;
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  function updateStudentCount(count) {
+    const badge = document.getElementById("studentCount");
+    if (badge) badge.innerText = `${count} Student${count !== 1 ? 's' : ''}`;
+  }
+
+  // Add or Update student
+  async function addOrUpdateStudent() {
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const departmentId = document.getElementById("departmentId").value;
+    const year = document.getElementById("year").value.trim();
+
+    if (!name || !email) {
+      showToast("Name and Email are required fields", "danger");
+      return;
+    }
+    
+    if (!departmentId) {
+      showToast("Please select a department", "danger");
+      return;
+    }
+
+    const emailPattern = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+    if (!emailPattern.test(email)) {
+      showToast("Please enter a valid email address", "danger");
+      return;
+    }
+
+    const studentPayload = { name, email, departmentId, year };
+    const token = localStorage.getItem("token");
+    if (!token) {
+      window.location.href = "../login.html";
+      return;
+    }
+
+    try {
+      if (editId) {
+        // UPDATE
+        const res = await fetch(`${BASE_URL}/api/students/${editId}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: token
+          },
+          body: JSON.stringify(studentPayload)
+        });
+        if (!res.ok) throw new Error("Update failed");
+        const updated = await res.json();
+        showToast(`Student "${updated.name}" updated successfully!`, "success");
+        resetForm();
+        await loadStudents();
+      } else {
+        // CREATE
+        const res = await fetch(`${BASE_URL}/api/students`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: token
+          },
+          body: JSON.stringify(studentPayload)
+        });
+        if (!res.ok) throw new Error("Add failed");
+        const newStudent = await res.json();
+        showToast(`Student "${newStudent.name}" added to the system`, "success");
+        document.getElementById("name").value = "";
+        document.getElementById("email").value = "";
+        document.getElementById("departmentId").value = "";
+        document.getElementById("year").value = "";
+        await loadStudents();
+      }
+    } catch (err) {
+      console.error(err);
+      showToast("Operation failed: " + err.message, "danger");
+    }
+  }
+
+  // Delete student
+  async function deleteStudentHandler(id) {
+    if (!confirm("Are you sure you want to delete this student? This action cannot be undone.")) return;
+    const token = localStorage.getItem("token");
+    try {
+      const res = await fetch(`${BASE_URL}/api/students/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: token }
+      });
+      if (!res.ok) throw new Error("Delete failed");
+      showToast("Student record deleted successfully", "success");
+      if (editId === id) {
+        resetForm();
+      }
+      await loadStudents();
+    } catch (err) {
+      showToast("Error deleting student: " + err.message, "danger");
+    }
+  }
+
+  // Edit student
+  function editStudent(id) {
+    const student = allStudentsCache.find(s => s._id === id);
+    if (!student) {
+      showToast("Student not found", "danger");
+      return;
+    }
+    
+    document.getElementById("name").value = student.name || "";
+    document.getElementById("email").value = student.email || "";
+    // Handle departmentId (could be object or string)
+    const deptId = student.departmentId?._id || student.departmentId;
+    document.getElementById("departmentId").value = deptId || "";
+    document.getElementById("year").value = student.year || "";
+    
+    editId = id;
+    document.getElementById("formTitle").innerHTML = '<i class="fas fa-pen-alt"></i> Edit Student';
+    const submitBtn = document.getElementById("submitBtn");
+    submitBtn.innerHTML = '<i class="fas fa-sync-alt me-2"></i> Update Student';
+    const cancelBtn = document.getElementById("cancelBtn");
+    cancelBtn.style.display = "inline-block";
+    
+    document.querySelector(".form-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    showToast(`Editing: ${student.name}`, "success");
+  }
+
+  // Reset form
+  function resetForm() {
+    document.getElementById("name").value = "";
+    document.getElementById("email").value = "";
+    document.getElementById("departmentId").value = "";
+    document.getElementById("year").value = "";
+    editId = null;
+    document.getElementById("formTitle").innerHTML = '<i class="fas fa-user-plus"></i> Add New Student';
+    const submitBtn = document.getElementById("submitBtn");
+    submitBtn.innerHTML = '<i class="fas fa-save me-2"></i> Save Student';
+    const cancelBtn = document.getElementById("cancelBtn");
+    cancelBtn.style.display = "none";
+  }
+
+  // Logout
+  function logout() {
+    localStorage.clear();
+    window.location.href = "../login.html";
+  }
+
+  // Initialize
+  document.addEventListener("DOMContentLoaded", () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      window.location.href = "../login.html";
+      return;
+    }
+    loadDepartments();
+    loadStudents();
+  });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/client/admin/components/sidebar.js"></script>
+
+</body>
+</html>

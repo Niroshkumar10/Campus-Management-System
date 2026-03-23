@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CMS | Admin Portal Login</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0a2b3e 0%, #0a1c2a 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated background elements */
+    body::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 50%, rgba(44, 125, 160, 0.1) 0%, transparent 50%);
+      animation: pulse 4s ease-in-out infinite;
+    }
+
+    body::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 80% 80%, rgba(118, 75, 162, 0.1) 0%, transparent 50%);
+      animation: pulse 4s ease-in-out infinite reverse;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 460px;
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-card {
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      animation: slideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      backdrop-filter: blur(10px);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .login-header {
+      background: linear-gradient(135deg, #1f6e8c 0%, #2c7da0 100%);
+      color: white;
+      padding: 40px 30px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: shimmer 8s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(10%, 10%); }
+    }
+
+    .login-header .logo-icon {
+      width: 80px;
+      height: 80px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .login-header h3 {
+      margin: 0;
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .login-header p {
+      margin: 10px 0 0;
+      opacity: 0.9;
+      font-size: 0.9rem;
+    }
+
+    .login-body {
+      padding: 40px 35px;
+      background: white;
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #1a2c3e;
+      font-size: 0.9rem;
+    }
+
+    .input-group-custom {
+      position: relative;
+    }
+
+    .input-group-custom i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #8ba9bc;
+      font-size: 1rem;
+      transition: all 0.3s;
+      pointer-events: none;
+    }
+
+    .form-control-custom {
+      width: 100%;
+      padding: 14px 16px 14px 48px;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.3s;
+      background: #f8fafc;
+    }
+
+    .form-control-custom:focus {
+      outline: none;
+      border-color: #2c7da0;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(44, 125, 160, 0.1);
+    }
+
+    .form-control-custom:focus + i {
+      color: #2c7da0;
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #1f6e8c 0%, #2c7da0 100%);
+      border: none;
+      border-radius: 40px;
+      color: white;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-login::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn-login:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(31, 110, 140, 0.4);
+    }
+
+    .btn-login:active {
+      transform: translateY(0);
+    }
+
+    .alert-message {
+      padding: 12px 16px;
+      border-radius: 16px;
+      margin-bottom: 25px;
+      display: none;
+      animation: slideIn 0.3s ease;
+      font-size: 0.9rem;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .alert-error {
+      background: #fee2e2;
+      color: #991b1b;
+      border-left: 4px solid #dc2626;
+    }
+
+    .alert-success {
+      background: #dcfce7;
+      color: #166534;
+      border-left: 4px solid #22c55e;
+    }
+
+    .footer-text {
+      text-align: center;
+      margin-top: 25px;
+      padding-top: 20px;
+      border-top: 1px solid #eef2f6;
+      color: #64748b;
+      font-size: 0.8rem;
+    }
+
+    .footer-text i {
+      margin-right: 5px;
+    }
+
+    /* Loading state */
+    .btn-login.loading {
+      position: relative;
+      pointer-events: none;
+    }
+
+    .btn-login.loading::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      top: 50%;
+      right: 20px;
+      transform: translateY(-50%);
+      border: 2px solid white;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: translateY(-50%) rotate(360deg); }
+    }
+
+    /* Demo credentials hint */
+    .demo-hint {
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #475569;
+    }
+
+    .demo-hint i {
+      margin-right: 5px;
+      color: #2c7da0;
+    }
+
+    @media (max-width: 480px) {
+      .login-container {
+        padding: 15px;
+      }
+      .login-body {
+        padding: 30px 25px;
+      }
+      .login-header {
+        padding: 30px 25px;
+      }
+      .login-header .logo-icon {
+        width: 60px;
+        height: 60px;
+      }
+      .login-header h3 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="logo-icon">
+          <i class="fas fa-chalkboard-user fa-3x"></i>
+        </div>
+        <h3>Campus Management System</h3>
+        <!-- <p>Admin & Staff Portal</p> -->
+      </div>
+      <div class="login-body">
+        <div id="alertMessage" class="alert-message"></div>
+        
+        <div class="form-group">
+          <label><i class="fas fa-envelope me-2"></i> Email Address</label>
+          <div class="input-group-custom">
+            <i class="fas fa-envelope"></i>
+            <input type="email" id="email" class="form-control-custom" placeholder="admin@campus.com" autocomplete="off">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label><i class="fas fa-lock me-2"></i> Password</label>
+          <div class="input-group-custom">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="password" class="form-control-custom" placeholder="••••••••">
+          </div>
+        </div>
+        
+        <button onclick="login()" class="btn-login" id="loginBtn">
+          <i class="fas fa-sign-in-alt me-2"></i> Sign In
+        </button>
+        
+      
+        
+        <div class="footer-text">
+          <i class="fas fa-shield-alt"></i> Secure access for authorized personnel only
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BASE_URL = "http://localhost:8000";
+
+    function showAlert(message, type) {
+      const alertDiv = document.getElementById("alertMessage");
+      alertDiv.className = `alert-message alert-${type}`;
+      alertDiv.innerHTML = `<i class="fas ${type === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle'} me-2"></i> ${message}`;
+      alertDiv.style.display = "block";
+      
+      setTimeout(() => {
+        alertDiv.style.display = "none";
+      }, 5000);
+    }
+
+    function setLoading(loading) {
+      const btn = document.getElementById("loginBtn");
+      if (loading) {
+        btn.classList.add("loading");
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Signing In...';
+      } else {
+        btn.classList.remove("loading");
+        btn.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i> Sign In';
+      }
+    }
+
+    async function login() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (!email || !password) {
+        showAlert("Please enter both email and password", "error");
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const response = await fetch(`${BASE_URL}/api/auth/login`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.token) {
+          // Store user data
+          localStorage.setItem("token", data.token);
+          localStorage.setItem("userId", data.user._id);
+          localStorage.setItem("userName", data.user.name);
+          localStorage.setItem("userRole", data.user.role);
+          localStorage.setItem("userEmail", data.user.email);
+          
+          showAlert(`Welcome back, ${data.user.name}! Redirecting...`, "success");
+          
+          // Redirect based on role
+          setTimeout(() => {
+            if (data.user.role === "admin" || data.user.role === "staff" || data.user.role === "faculty") {
+              window.location.href = "dashboard.html";
+            } else {
+              showAlert("Access denied. Only Admin and Staff can login.", "error");
+              localStorage.clear();
+              setLoading(false);
+            }
+          }, 1000);
+        } else {
+          showAlert(data.error || "Login failed. Please check your credentials.", "error");
+          setLoading(false);
+        }
+      } catch (error) {
+        console.error("Login error:", error);
+        showAlert("Network error. Please check your connection.", "error");
+        setLoading(false);
+      }
+    }
+
+    // Enter key press event
+    document.getElementById("password").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        login();
+      }
+    });
+
+    // Auto-focus on email field
+    document.getElementById("email").focus();
+
+    // Check if already logged in
+    const token = localStorage.getItem("token");
+    if (token) {
+      window.location.href = "dashboard.html";
+    }
+
+    // Add smooth placeholder animation
+    const inputs = document.querySelectorAll('.form-control-custom');
+    inputs.forEach(input => {
+      input.addEventListener('focus', function() {
+        this.parentElement.classList.add('focused');
+      });
+      input.addEventListener('blur', function() {
+        if (!this.value) {
+          this.parentElement.classList.remove('focused');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

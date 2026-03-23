@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CMS | Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f7fc;
+    }
+
+    .main-content {
+      margin-left: 280px;
+      padding: 30px 40px;
+      min-height: 100vh;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      transition: transform 0.2s;
+      cursor: pointer;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+
+    .card {
+      border-radius: 20px;
+      border: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .card-header {
+      background: white;
+      border-bottom: 1px solid #eef2f6;
+      padding: 20px;
+    }
+
+    .activity-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f4f8;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .activity-item:hover {
+      background: #f8fafc;
+      padding-left: 10px;
+    }
+
+    .activity-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .notice-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f4f8;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .notice-item:hover {
+      background: #f8fafc;
+      padding-left: 10px;
+    }
+
+    .notice-badge {
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .notice-urgent {
+      background: #dc3545;
+      color: white;
+    }
+
+    .notice-high {
+      background: #fd7e14;
+      color: white;
+    }
+
+    .notice-medium {
+      background: #ffc107;
+      color: #856404;
+    }
+
+    .notice-low {
+      background: #28a745;
+      color: white;
+    }
+
+    .menu-toggle {
+      display: none;
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1001;
+      background: #2c7da0;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .admin-sidebar {
+        transform: translateX(-100%);
+        width: 260px;
+      }
+      .main-content {
+        margin-left: 0;
+        padding: 20px;
+        padding-top: 70px;
+      }
+      .menu-toggle {
+        display: block;
+      }
+      .admin-sidebar.show {
+        transform: translateX(0);
+      }
+    }
+
+    .attendance-rate {
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    .trend-up {
+      color: #28a745;
+    }
+
+    .trend-down {
+      color: #dc3545;
+    }
+  </style>
+</head>
+<body>
+
+<button class="menu-toggle" onclick="toggleSidebar()">
+  <i class="fas fa-bars"></i>
+</button>
+
+   <div id="sidebar-container"></div>
+
+
+<div class="main-content">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3>Welcome back, <span id="userName">User</span>!</h3>
+      <p class="text-muted mb-0">
+        <i class="fas fa-id-badge me-1"></i> Role: <span id="userRole"></span>
+        <span id="userDepartment" class="ms-3"></span>
+      </p>
+    </div>
+    <div class="text-end">
+      <div id="currentDate" class="fw-bold"></div>
+      <small class="text-muted" id="currentTime"></small>
+    </div>
+  </div>
+
+  <!-- Main Statistics Row -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="stat-card" onclick="window.location.href='students.html'">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="text-muted mb-1">Total Students</p>
+            <h3 id="totalStudents">0</h3>
+            <small class="text-muted" id="studentTrend">Loading...</small>
+          </div>
+          <div class="bg-primary bg-opacity-10 p-3 rounded-circle">
+            <i class="fas fa-user-graduate fa-2x text-primary"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="stat-card" onclick="window.location.href='staff.html'">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="text-muted mb-1">Total Staff</p>
+            <h3 id="totalStaff">0</h3>
+            <small class="text-muted" id="staffTrend">Loading...</small>
+          </div>
+          <div class="bg-success bg-opacity-10 p-3 rounded-circle">
+            <i class="fas fa-chalkboard-user fa-2x text-success"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="stat-card" onclick="window.location.href='departments.html'">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="text-muted mb-1">Departments</p>
+            <h3 id="totalDepartments">0</h3>
+            <small class="text-muted" id="deptTrend">Loading...</small>
+          </div>
+          <div class="bg-info bg-opacity-10 p-3 rounded-circle">
+            <i class="fas fa-building fa-2x text-info"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="stat-card" onclick="window.location.href='attendance.html'">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="text-muted mb-1">Today's Attendance</p>
+            <h3 id="todayAttendance">0%</h3>
+            <small class="text-muted" id="attendanceTrend">Today's rate</small>
+          </div>
+          <div class="bg-warning bg-opacity-10 p-3 rounded-circle">
+            <i class="fas fa-calendar-check fa-2x text-warning"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Additional Statistics Row with Notice Stats -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="stat-card" onclick="window.location.href='attendance.html'">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="text-muted mb-1">Courses</p>
+            <h3 id="totalCourses">0</h3>
+            <small class="text-muted">Active courses</small>
+          </div>
+          <i class="fas fa-book fa-2x text-warning"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="stat-card" onclick="window.location.href='leaves.html'">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="text-muted mb-1">Pending Leaves</p>
+            <h3 id="pendingLeaves">0</h3>
+            <small class="text-muted">Awaiting approval</small>
+          </div>
+          <i class="fas fa-clock fa-2x text-info"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="stat-card" onclick="window.location.href='complaints.html'">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="text-muted mb-1">Pending Complaints</p>
+            <h3 id="pendingComplaints">0</h3>
+            <small class="text-muted">Need attention</small>
+          </div>
+          <i class="fas fa-exclamation-triangle fa-2x text-danger"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="stat-card" onclick="window.location.href='notices.html'">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <p class="text-muted mb-1">Active Notices</p>
+            <h3 id="activeNotices">0</h3>
+            <small class="text-muted">Recent announcements</small>
+          </div>
+          <i class="fas fa-bullhorn fa-2x text-primary"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="row mb-4">
+    <div class="col-md-6 mb-4">
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-chart-line me-2"></i> Weekly Attendance Trend</h5>
+        </div>
+        <div class="card-body">
+          <canvas id="attendanceTrendChart" style="max-height: 300px;"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 mb-4">
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-chart-pie me-2"></i> Department Distribution</h5>
+        </div>
+        <div class="card-body">
+          <canvas id="departmentChart" style="max-height: 300px;"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three Column Layout: Recent Notices, Recent Activities, Quick Actions -->
+  <div class="row">
+    <div class="col-md-5 mb-4">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5><i class="fas fa-bullhorn me-2"></i> Recent Notices</h5>
+          <button onclick="window.location.href='notices.html'" class="btn btn-sm btn-outline-primary">
+            <i class="fas fa-arrow-right"></i> View All
+          </button>
+        </div>
+        <div class="card-body" id="recentNotices" style="max-height: 400px; overflow-y: auto;">
+          <div class="text-center text-muted py-5">
+            <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
+            <p>Loading notices...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5><i class="fas fa-history me-2"></i> Recent Activities</h5>
+          <button onclick="refreshActivities()" class="btn btn-sm btn-outline-primary">
+            <i class="fas fa-sync-alt"></i> Refresh
+          </button>
+        </div>
+        <div class="card-body" id="recentActivities" style="max-height: 400px; overflow-y: auto;">
+          <div class="text-center text-muted py-5">
+            <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
+            <p>Loading activities...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-4">
+      <div class="card">
+        <div class="card-header">
+          <h5><i class="fas fa-bolt me-2"></i> Quick Actions</h5>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <button class="btn btn-primary" onclick="window.location.href='students.html'">
+              <i class="fas fa-user-plus me-2"></i> Add New Student
+            </button>
+            <button class="btn btn-success" onclick="window.location.href='staff.html'">
+              <i class="fas fa-user-tie me-2"></i> Add New Staff
+            </button>
+            <button class="btn btn-info" onclick="window.location.href='attendance.html'">
+              <i class="fas fa-calendar-check me-2"></i> Mark Attendance
+            </button>
+            <button class="btn btn-warning" onclick="window.location.href='leaves.html'">
+              <i class="fas fa-umbrella-beach me-2"></i> Review Leaves
+            </button>
+            <button class="btn btn-danger" onclick="window.location.href='complaints.html'">
+              <i class="fas fa-exclamation-triangle me-2"></i> Review Complaints
+            </button>
+            <button class="btn btn-secondary" onclick="window.location.href='notices.html'">
+              <i class="fas fa-bullhorn me-2"></i> Post New Notice
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Notice Detail Modal -->
+<div class="modal fade" id="noticeModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header" id="modalHeader">
+        <h5 class="modal-title">Notice Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const BASE_URL = "http://localhost:8000";
+  let attendanceChart = null;
+  let departmentChart = null;
+
+  function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("show");
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = "login.html";
+  }
+
+  // Update current date and time
+  function updateDateTime() {
+    const now = new Date();
+    document.getElementById("currentDate").innerText = now.toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+    document.getElementById("currentTime").innerText = now.toLocaleTimeString('en-US');
+  }
+  setInterval(updateDateTime, 1000);
+  updateDateTime();
+
+  async function loadDashboard() {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      window.location.href = "login.html";
+      return;
+    }
+
+    // Load user info from API
+    try {
+      const userRes = await fetch(`${BASE_URL}/api/auth/profile`, {
+        headers: { Authorization: token }
+      });
+      if (userRes.ok) {
+        const user = await userRes.json();
+        document.getElementById("userName").innerText = user.name;
+        document.getElementById("userRole").innerText = user.role.toUpperCase();
+        if (user.departmentId) {
+          document.getElementById("userDepartment").innerHTML = `<i class="fas fa-building me-1"></i> ${user.departmentId.name || 'No Department'}`;
+        }
+      }
+    } catch (error) {
+      // Fallback to localStorage
+      const userName = localStorage.getItem("userName");
+      const userRole = localStorage.getItem("userRole");
+      document.getElementById("userName").innerText = userName || "User";
+      document.getElementById("userRole").innerText = userRole || "Staff";
+    }
+
+    // Load all statistics
+    await loadStatistics();
+    await loadRecentNotices();
+    await loadRecentActivities();
+    await loadAttendanceTrend();
+    await loadDepartmentDistribution();
+  }
+
+  async function loadStatistics() {
+    try {
+      const token = localStorage.getItem("token");
+      
+      // Load students count
+      const studentsRes = await fetch(`${BASE_URL}/api/students`, {
+        headers: { Authorization: token }
+      });
+      if (studentsRes.ok) {
+        const students = await studentsRes.json();
+        document.getElementById("totalStudents").innerText = students.length;
+        document.getElementById("studentTrend").innerHTML = `<i class="fas fa-users"></i> Total enrolled`;
+      }
+      
+      // Load staff count
+      const staffRes = await fetch(`${BASE_URL}/api/staff`, {
+        headers: { Authorization: token }
+      });
+      if (staffRes.ok) {
+        const staff = await staffRes.json();
+        document.getElementById("totalStaff").innerText = staff.length;
+        document.getElementById("staffTrend").innerHTML = `<i class="fas fa-chalkboard-user"></i> Active staff`;
+      }
+      
+      // Load departments count
+      const deptRes = await fetch(`${BASE_URL}/api/departments`, {
+        headers: { Authorization: token }
+      });
+      if (deptRes.ok) {
+        const departments = await deptRes.json();
+        document.getElementById("totalDepartments").innerText = departments.length;
+      }
+      
+      // Load courses count
+      const coursesRes = await fetch(`${BASE_URL}/api/departments/course`, {
+        headers: { Authorization: token }
+      });
+      if (coursesRes.ok) {
+        const courses = await coursesRes.json();
+        document.getElementById("totalCourses").innerText = courses.length;
+      }
+      
+      // Load leave statistics
+      const leaveStatsRes = await fetch(`${BASE_URL}/api/leaves/statistics`, {
+        headers: { Authorization: token }
+      });
+      if (leaveStatsRes.ok) {
+        const leaveStats = await leaveStatsRes.json();
+        document.getElementById("pendingLeaves").innerText = leaveStats.pending || 0;
+      }
+      
+      // Load complaint statistics
+      const complaintStatsRes = await fetch(`${BASE_URL}/api/complaints/statistics`, {
+        headers: { Authorization: token }
+      });
+      if (complaintStatsRes.ok) {
+        const complaintStats = await complaintStatsRes.json();
+        document.getElementById("pendingComplaints").innerText = complaintStats.pending || 0;
+      }
+      
+      // Load notice statistics
+      const noticeStatsRes = await fetch(`${BASE_URL}/api/notices/statistics`, {
+        headers: { Authorization: token }
+      });
+      if (noticeStatsRes.ok) {
+        const noticeStats = await noticeStatsRes.json();
+        document.getElementById("activeNotices").innerText = noticeStats.active || 0;
+      }
+      
+      // Load today's attendance
+      await loadTodayAttendance();
+      
+    } catch (error) {
+      console.error("Error loading statistics:", error);
+    }
+  }
+
+  async function loadTodayAttendance() {
+    try {
+      const token = localStorage.getItem("token");
+      const today = new Date().toISOString().split('T')[0];
+      
+      // Get courses first
+      const coursesRes = await fetch(`${BASE_URL}/api/departments/course`, {
+        headers: { Authorization: token }
+      });
+      
+      if (coursesRes.ok) {
+        const courses = await coursesRes.json();
+        if (courses.length > 0) {
+          // Get attendance for first course
+          const attendanceRes = await fetch(`${BASE_URL}/api/attendance/course/${courses[0]._id}?date=${today}`, {
+            headers: { Authorization: token }
+          });
+          
+          if (attendanceRes.ok) {
+            const data = await attendanceRes.json();
+            if (data.stats && data.stats.attendanceRate) {
+              document.getElementById("todayAttendance").innerHTML = `${data.stats.attendanceRate}%`;
+              const rate = parseFloat(data.stats.attendanceRate);
+              if (rate >= 75) {
+                document.getElementById("attendanceTrend").innerHTML = '<i class="fas fa-arrow-up trend-up"></i> Good rate';
+              } else if (rate >= 50) {
+                document.getElementById("attendanceTrend").innerHTML = '<i class="fas fa-minus"></i> Average rate';
+              } else {
+                document.getElementById("attendanceTrend").innerHTML = '<i class="fas fa-arrow-down trend-down"></i> Low rate';
+              }
+            }
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Error loading today's attendance:", error);
+      document.getElementById("todayAttendance").innerHTML = "N/A";
+    }
+  }
+
+  async function loadRecentNotices() {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BASE_URL}/api/notices/recent`, {
+        headers: { Authorization: token }
+      });
+      
+      if (res.ok) {
+        const notices = await res.json();
+        renderNotices(notices);
+      }
+    } catch (error) {
+      console.error("Error loading notices:", error);
+      document.getElementById("recentNotices").innerHTML = `
+        <div class="text-center text-muted py-5">
+          <i class="fas fa-bullhorn fa-2x mb-2"></i>
+          <p>No notices available</p>
+        </div>
+      `;
+    }
+  }
+
+  function renderNotices(notices) {
+    const container = document.getElementById("recentNotices");
+    if (!notices || notices.length === 0) {
+      container.innerHTML = `
+        <div class="text-center text-muted py-5">
+          <i class="fas fa-inbox fa-2x mb-2"></i>
+          <p>No recent notices</p>
+        </div>
+      `;
+      return;
+    }
+    
+    container.innerHTML = notices.map(notice => `
+      <div class="notice-item d-flex align-items-start" onclick="viewNotice('${notice._id}')">
+        <div class="activity-icon bg-${notice.priority === 'Urgent' ? 'danger' : notice.priority === 'High' ? 'warning' : 'info'} bg-opacity-10 me-3">
+          <i class="fas fa-bullhorn text-${notice.priority === 'Urgent' ? 'danger' : notice.priority === 'High' ? 'warning' : 'info'}"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+            <span class="notice-badge notice-${notice.priority.toLowerCase()}">${notice.priority}</span>
+            <span class="badge bg-secondary">${notice.category}</span>
+            ${notice.important ? '<span class="badge bg-danger">⭐ Important</span>' : ''}
+          </div>
+          <strong>${escapeHtml(notice.title)}</strong>
+          <p class="text-muted small mb-0">${escapeHtml(notice.content.substring(0, 80))}${notice.content.length > 80 ? '...' : ''}</p>
+          <small class="text-muted">
+            <i class="fas fa-user me-1"></i> ${notice.postedByName} • 
+            <i class="fas fa-calendar me-1 ms-2"></i> ${timeAgo(new Date(notice.createdAt))}
+          </small>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function viewNotice(id) {
+    const token = localStorage.getItem("token");
+    try {
+      const res = await fetch(`${BASE_URL}/api/notices/${id}`, {
+        headers: { Authorization: token }
+      });
+      if (res.ok) {
+        const notice = await res.json();
+        showNoticeModal(notice);
+      }
+    } catch (error) {
+      console.error("Error loading notice:", error);
+    }
+  }
+
+  function showNoticeModal(notice) {
+    const modalBody = document.getElementById("modalBody");
+    const modalHeader = document.getElementById("modalHeader");
+    
+    modalHeader.style.background = notice.priority === 'Urgent' ? '#dc3545' : '#2c7da0';
+    modalHeader.style.color = 'white';
+    
+    modalBody.innerHTML = `
+      <div class="mb-3">
+        <div class="d-flex gap-2 mb-3 flex-wrap">
+          <span class="notice-badge notice-${notice.priority.toLowerCase()}">${notice.priority}</span>
+          <span class="badge bg-secondary">${notice.category}</span>
+          ${notice.important ? '<span class="badge bg-danger">⭐ Important</span>' : ''}
+        </div>
+        <h4>${escapeHtml(notice.title)}</h4>
+        <div class="text-muted mb-3">
+          <i class="fas fa-user"></i> Posted by: ${notice.postedByName} (${notice.postedByRole})<br>
+          <i class="fas fa-calendar"></i> Posted on: ${new Date(notice.createdAt).toLocaleString()}<br>
+          <i class="fas fa-clock"></i> ${notice.expiryDate ? `Expires: ${new Date(notice.expiryDate).toLocaleDateString()}` : 'No expiry date'}<br>
+          <i class="fas fa-eye"></i> Views: ${notice.views}
+        </div>
+        <div class="border-top pt-3">
+          <p style="white-space: pre-wrap;">${escapeHtml(notice.content)}</p>
+        </div>
+      </div>
+    `;
+    
+    new bootstrap.Modal(document.getElementById("noticeModal")).show();
+  }
+
+  async function loadRecentActivities() {
+    try {
+      const token = localStorage.getItem("token");
+      const activities = [];
+      
+      // Get recent students
+      const studentsRes = await fetch(`${BASE_URL}/api/students`, {
+        headers: { Authorization: token }
+      });
+      if (studentsRes.ok) {
+        const students = await studentsRes.json();
+        const recentStudents = students.slice(-5);
+        recentStudents.forEach(s => {
+          activities.push({
+            type: 'student',
+            action: 'added',
+            name: s.name,
+            time: new Date(s.createdAt),
+            icon: 'fa-user-graduate',
+            color: 'primary'
+          });
+        });
+      }
+      
+      // Get recent complaints
+      const complaintsRes = await fetch(`${BASE_URL}/api/complaints`, {
+        headers: { Authorization: token }
+      });
+      if (complaintsRes.ok) {
+        const complaints = await complaintsRes.json();
+        const recentComplaints = complaints.slice(-5);
+        recentComplaints.forEach(c => {
+          activities.push({
+            type: 'complaint',
+            action: 'submitted',
+            name: c.title,
+            time: new Date(c.createdAt),
+            icon: 'fa-exclamation-triangle',
+            color: 'danger'
+          });
+        });
+      }
+      
+      // Get recent leaves
+      const leavesRes = await fetch(`${BASE_URL}/api/leaves`, {
+        headers: { Authorization: token }
+      });
+      if (leavesRes.ok) {
+        const leaves = await leavesRes.json();
+        const recentLeaves = leaves.slice(-5);
+        recentLeaves.forEach(l => {
+          activities.push({
+            type: 'leave',
+            action: 'applied',
+            name: `${l.studentId?.name || 'Student'} - ${l.reason}`,
+            time: new Date(l.createdAt),
+            icon: 'fa-umbrella-beach',
+            color: 'info'
+          });
+        });
+      }
+      
+      // Get recent notices
+      const noticesRes = await fetch(`${BASE_URL}/api/notices/recent`, {
+        headers: { Authorization: token }
+      });
+      if (noticesRes.ok) {
+        const notices = await noticesRes.json();
+        notices.forEach(n => {
+          activities.push({
+            type: 'notice',
+            action: 'published',
+            name: n.title,
+            time: new Date(n.createdAt),
+            icon: 'fa-bullhorn',
+            color: 'warning'
+          });
+        });
+      }
+      
+      // Sort by time (most recent first)
+      activities.sort((a, b) => b.time - a.time);
+      const recentActivities = activities.slice(0, 10);
+      
+      renderActivities(recentActivities);
+    } catch (error) {
+      console.error("Error loading activities:", error);
+      document.getElementById("recentActivities").innerHTML = `
+        <div class="text-center text-muted py-5">
+          <i class="fas fa-database fa-2x mb-2"></i>
+          <p>No recent activities found</p>
+        </div>
+      `;
+    }
+  }
+
+  function renderActivities(activities) {
+    const container = document.getElementById("recentActivities");
+    if (!activities || activities.length === 0) {
+      container.innerHTML = `
+        <div class="text-center text-muted py-5">
+          <i class="fas fa-inbox fa-2x mb-2"></i>
+          <p>No recent activities</p>
+        </div>
+      `;
+      return;
+    }
+    
+    container.innerHTML = activities.map(activity => `
+      <div class="activity-item d-flex align-items-center">
+        <div class="activity-icon bg-${activity.color} bg-opacity-10 me-3">
+          <i class="fas ${activity.icon} text-${activity.color}"></i>
+        </div>
+        <div class="flex-grow-1">
+          <strong>${escapeHtml(activity.name)}</strong>
+          <span class="text-muted ms-2">${activity.action}</span>
+        </div>
+        <small class="text-muted">${timeAgo(activity.time)}</small>
+      </div>
+    `).join('');
+  }
+
+  async function loadAttendanceTrend() {
+    try {
+      const token = localStorage.getItem("token");
+      const dates = [];
+      const rates = [];
+      
+      // Get last 7 days
+      for (let i = 6; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        const dateStr = date.toISOString().split('T')[0];
+        dates.push(date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }));
+        
+        // Get attendance rate for this date
+        const coursesRes = await fetch(`${BASE_URL}/api/departments/course`, {
+          headers: { Authorization: token }
+        });
+        
+        if (coursesRes.ok) {
+          const courses = await coursesRes.json();
+          if (courses.length > 0) {
+            const attendanceRes = await fetch(`${BASE_URL}/api/attendance/course/${courses[0]._id}?date=${dateStr}`, {
+              headers: { Authorization: token }
+            });
+            
+            if (attendanceRes.ok) {
+              const data = await attendanceRes.json();
+              rates.push(data.stats?.attendanceRate || 0);
+            } else {
+              rates.push(0);
+            }
+          } else {
+            rates.push(0);
+          }
+        } else {
+          rates.push(0);
+        }
+      }
+      
+      const ctx = document.getElementById('attendanceTrendChart').getContext('2d');
+      if (attendanceChart) attendanceChart.destroy();
+      
+      attendanceChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: dates,
+          datasets: [{
+            label: 'Attendance Rate (%)',
+            data: rates,
+            borderColor: '#2c7da0',
+            backgroundColor: 'rgba(44, 125, 160, 0.1)',
+            tension: 0.4,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: { position: 'top' },
+            tooltip: { callbacks: { label: (context) => `${context.raw}%` } }
+          },
+          scales: {
+            y: { min: 0, max: 100, title: { display: true, text: 'Attendance Rate (%)' } }
+          }
+        }
+      });
+    } catch (error) {
+      console.error("Error loading attendance trend:", error);
+    }
+  }
+
+  async function loadDepartmentDistribution() {
+    try {
+      const token = localStorage.getItem("token");
+      const deptRes = await fetch(`${BASE_URL}/api/departments`, {
+        headers: { Authorization: token }
+      });
+      
+      if (deptRes.ok) {
+        const departments = await deptRes.json();
+        const deptNames = departments.map(d => d.name);
+        const studentCounts = [];
+        
+        // Get student count for each department
+        const studentsRes = await fetch(`${BASE_URL}/api/students`, {
+          headers: { Authorization: token }
+        });
+        
+        if (studentsRes.ok) {
+          const students = await studentsRes.json();
+          departments.forEach(dept => {
+            const count = students.filter(s => s.departmentId === dept._id).length;
+            studentCounts.push(count);
+          });
+        }
+        
+        const ctx = document.getElementById('departmentChart').getContext('2d');
+        if (departmentChart) departmentChart.destroy();
+        
+        departmentChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: deptNames,
+            datasets: [{
+              data: studentCounts,
+              backgroundColor: ['#2c7da0', '#38a169', '#e9c46a', '#e76f51', '#9c88ff', '#f8c291'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+              legend: { position: 'bottom' },
+              tooltip: { callbacks: { label: (context) => `${context.label}: ${context.raw} students` } }
+            }
+          }
+        });
+      }
+    } catch (error) {
+      console.error("Error loading department distribution:", error);
+    }
+  }
+
+  function refreshActivities() {
+    loadRecentActivities();
+    showToast("Activities refreshed!", "success");
+  }
+
+  function timeAgo(date) {
+    const seconds = Math.floor((new Date() - date) / 1000);
+    if (seconds < 60) return `${seconds}s ago`;
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes}m ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    return `${days}d ago`;
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  function showToast(message, type) {
+    // Simple alert for now
+    console.log(message);
+  }
+
+  // Initialize dashboard
+  document.addEventListener("DOMContentLoaded", () => {
+    loadDashboard();
+  });
+</script>
+    <script src="/client/admin/components/sidebar.js"></script>
+
+</body>
+</html>

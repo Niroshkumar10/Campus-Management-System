@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CMS | Attendance Management</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background-color: #f4f7fc; overflow-x: hidden; }
+
+    .main-content {
+      margin-left: 280px;
+      padding: 30px 40px;
+      min-height: 100vh;
+    }
+
+    .page-header { margin-bottom: 32px; }
+    .page-header h3 { font-weight: 700; color: #1a2c3e; font-size: 1.9rem; }
+    .page-header p { color: #5f7f9a; margin-top: 6px; }
+
+    .stat-card {
+      background: white;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      transition: transform 0.2s;
+      cursor: pointer;
+    }
+
+    .stat-card:hover { transform: translateY(-5px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+
+    .form-card {
+      border-radius: 28px;
+      border: none;
+      background: white;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.05);
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+
+    .form-card .card-header {
+      background: #f9fbfd;
+      padding: 20px 28px;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .form-card .card-header h5 {
+      font-weight: 700;
+      color: #1e3b4f;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .form-body { padding: 28px; }
+
+    .form-control-custom, .form-select-custom {
+      border-radius: 18px;
+      border: 1.5px solid #e2e8f0;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary-premium {
+      background: linear-gradient(95deg, #1f6e8c, #2c7da0);
+      border: none;
+      border-radius: 40px;
+      padding: 12px 24px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .btn-success-premium {
+      background: linear-gradient(95deg, #2c7a4d, #38a169);
+      border: none;
+      border-radius: 40px;
+      padding: 12px 24px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .premium-table {
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .premium-table thead th {
+      background: #f8fafc;
+      padding: 18px 20px;
+      font-weight: 600;
+      color: #1e4058;
+      border-bottom: 2px solid #e6edf2;
+    }
+
+    .premium-table tbody td {
+      padding: 16px 20px;
+      vertical-align: middle;
+      border-bottom: 1px solid #f0f4f8;
+    }
+
+    .status-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .status-present { background: #d4edda; color: #155724; }
+    .status-absent { background: #f8d7da; color: #721c24; }
+    .status-late { background: #fff3cd; color: #856404; }
+    .status-excused { background: #d1ecf1; color: #0c5460; }
+
+    .view-toggle {
+      display: flex;
+      gap: 10px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 50px;
+    }
+
+    .view-toggle-btn {
+      flex: 1;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 40px;
+      font-weight: 600;
+      background: transparent;
+      color: #64748b;
+    }
+
+    .view-toggle-btn.active {
+      background: white;
+      color: #2c7da0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .quick-action-btn {
+      padding: 6px 12px;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: none;
+    }
+
+    .toast-notify {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      z-index: 1100;
+      min-width: 280px;
+    }
+
+    .staff-info-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .menu-toggle {
+      display: none;
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1001;
+      background: #2c7da0;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .admin-sidebar { transform: translateX(-100%); width: 260px; }
+      .main-content { margin-left: 0; padding: 20px; padding-top: 70px; }
+      .menu-toggle { display: block; }
+      .admin-sidebar.show { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+
+<button class="menu-toggle" onclick="toggleSidebar()">
+  <i class="fas fa-bars"></i>
+</button>
+
+   <div id="sidebar-container"></div>
+
+
+<div class="main-content">
+  <div class="page-header">
+    <h3><i class="fas fa-calendar-check me-2" style="color: #2c7da0;"></i> Attendance Management</h3>
+    <p>Mark attendance for students, track attendance records, and generate reports</p>
+  </div>
+
+  <!-- Staff Info Card -->
+  <div class="staff-info-card" id="staffInfoCard">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <i class="fas fa-user-tie fa-2x me-3"></i>
+        <span id="staffName">Loading staff info...</span>
+      </div>
+      <div>
+        <span class="badge bg-light text-dark" id="staffRole">Staff</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card mb-4">
+    <div class="card-header">
+      <h5><i class="fas fa-user-circle"></i> Select View Mode</h5>
+    </div>
+    <div class="form-body">
+      <div class="view-toggle">
+        <button class="view-toggle-btn active" id="staffViewBtn" onclick="switchView('staff')">
+          <i class="fas fa-chalkboard-user me-2"></i> Staff View (Mark Attendance)
+        </button>
+        <button class="view-toggle-btn" id="studentViewBtn" onclick="switchView('student')">
+          <i class="fas fa-user-graduate me-2"></i> Student View (View Attendance)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="staffView">
+    <div class="row mb-4">
+      <div class="col-md-3 mb-3"><div class="stat-card"><div class="d-flex justify-content-between"><div><p class="text-muted mb-1">Total Students</p><h3 id="totalStudents">0</h3></div><i class="fas fa-users fa-2x text-primary"></i></div></div></div>
+      <div class="col-md-3 mb-3"><div class="stat-card"><div class="d-flex justify-content-between"><div><p class="text-muted mb-1">Present Today</p><h3 id="presentToday">0</h3></div><i class="fas fa-check-circle fa-2x text-success"></i></div></div></div>
+      <div class="col-md-3 mb-3"><div class="stat-card"><div class="d-flex justify-content-between"><div><p class="text-muted mb-1">Absent Today</p><h3 id="absentToday">0</h3></div><i class="fas fa-times-circle fa-2x text-danger"></i></div></div></div>
+      <div class="col-md-3 mb-3"><div class="stat-card"><div class="d-flex justify-content-between"><div><p class="text-muted mb-1">Attendance Rate</p><h3 id="attendanceRate">0%</h3></div><i class="fas fa-chart-line fa-2x text-info"></i></div></div></div>
+    </div>
+
+    <div class="card form-card">
+      <div class="card-header">
+        <h5><i class="fas fa-edit"></i> Mark Attendance</h5>
+      </div>
+      <div class="form-body">
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label fw-semibold">Select Course *</label><select id="courseSelect" class="form-select form-select-custom" onchange="loadCourseStudents()"><option value="">Select Course</option></select></div>
+          <div class="col-md-3"><label class="form-label fw-semibold">Date *</label><input type="date" id="attendanceDate" class="form-control form-control-custom"></div>
+          <div class="col-md-3"><label class="form-label fw-semibold">Remarks</label><input type="text" id="remarks" class="form-control form-control-custom" placeholder="Optional remarks"></div>
+          <div class="col-md-2"><label class="form-label fw-semibold">&nbsp;</label><button onclick="loadExistingAttendance()" class="btn btn-info w-100" style="border-radius: 40px;"><i class="fas fa-sync-alt me-1"></i> Load</button></div>
+        </div>
+        <div class="row mt-3">
+          <div class="col-12">
+            <button onclick="autoMarkAttendance()" class="btn btn-outline-primary w-100">
+              <i class="fas fa-robot me-2"></i> Auto-Mark from Approved Leaves
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card form-card">
+      <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h5><i class="fas fa-users"></i> Student List</h5>
+        <div class="d-flex gap-2">
+          <button onclick="markAllPresent()" class="btn btn-success quick-action-btn"><i class="fas fa-check"></i> All Present</button>
+          <button onclick="markAllAbsent()" class="btn btn-danger quick-action-btn"><i class="fas fa-times"></i> All Absent</button>
+          <button onclick="markAllLate()" class="btn btn-warning quick-action-btn"><i class="fas fa-clock"></i> All Late</button>
+        </div>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="premium-table">
+          <thead><tr><th>#</th><th>Student Name</th><th>Email</th><th>Roll Number</th><th>Status</th><th>Quick Actions</th></thead>
+          <tbody id="studentAttendanceTable"><tr><td colspan="6" class="text-center py-5">Select a course to load students</td></tr></tbody>
+        </table>
+      </div>
+      <div class="p-3"><button onclick="submitAttendance()" class="btn btn-success-premium w-100"><i class="fas fa-save me-2"></i> Submit Attendance</button></div>
+    </div>
+  </div>
+
+  <div id="studentView" style="display: none;">
+    <div class="card form-card">
+      <div class="card-header"><h5><i class="fas fa-search"></i> Select Student</h5></div>
+      <div class="form-body">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label fw-semibold">Select Student *</label><select id="studentSelect" class="form-select form-select-custom" onchange="loadStudentAttendance()"><option value="">Select Student</option></select></div>
+          <div class="col-md-6"><label class="form-label fw-semibold">Filter by Course</label><select id="filterCourse" class="form-select form-select-custom" onchange="loadStudentAttendance()"><option value="">All Courses</option></select></div>
+          <div class="col-md-6"><label class="form-label fw-semibold">From Date</label><input type="date" id="startDate" class="form-control form-control-custom"></div>
+          <div class="col-md-6"><label class="form-label fw-semibold">To Date</label><input type="date" id="endDate" class="form-control form-control-custom"></div>
+          <div class="col-12"><button onclick="loadStudentAttendance()" class="btn btn-primary-premium w-100"><i class="fas fa-filter me-2"></i> Apply Filters</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card form-card"><div class="card-header"><h5><i class="fas fa-chart-pie"></i> Attendance Overview</h5></div><div class="form-body"><canvas id="attendanceChart" style="max-height: 300px;"></canvas></div></div>
+    <div class="row mb-4" id="summaryCards"></div>
+
+    <div class="card form-card">
+      <div class="card-header"><h5><i class="fas fa-list"></i> Attendance Records</h5></div>
+      <div style="overflow-x: auto;">
+        <table class="premium-table"><thead><tr><th>Date</th><th>Course</th><th>Status</th><th>Remarks</th><th>Marked By</th></tr></thead><tbody id="studentAttendanceRecords"><tr><td colspan="5" class="text-center py-5">Select a student to view attendance</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-notify" id="toastMsg"></div>
+
+<script>
+  const BASE_URL = "http://localhost:8000";
+  let currentStudents = [];
+  let attendanceChart = null;
+
+  function toggleSidebar() { document.getElementById("sidebar").classList.toggle("show"); }
+
+  function showToast(message, type = "success") {
+    const toastDiv = document.getElementById("toastMsg");
+    const bgClass = type === "success" ? "bg-success" : "bg-danger";
+    toastDiv.innerHTML = `<div class="toast align-items-center text-white ${bgClass} border-0 show" style="display: block;"><div class="d-flex"><div class="toast-body"><i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle'} me-2"></i> ${message}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="this.parentElement.parentElement.remove()"></button></div></div>`;
+    setTimeout(() => { const toast = toastDiv.querySelector(".toast"); if (toast) toast.remove(); }, 2800);
+  }
+
+  async function loadStaffInfo() {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BASE_URL}/api/auth/profile`, { headers: { Authorization: token } });
+      if (res.ok) {
+        const user = await res.json();
+        document.getElementById("staffName").innerHTML = `<i class="fas fa-user me-2"></i> ${user.name}`;
+        document.getElementById("staffRole").innerText = user.role.toUpperCase();
+      }
+    } catch (error) { console.error("Error loading staff info:", error); }
+  }
+
+  async function loadCourses() {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BASE_URL}/api/departments/course`, { headers: { Authorization: token } });
+      if (res.ok) {
+        const courses = await res.json();
+        const courseSelect = document.getElementById("courseSelect");
+        courseSelect.innerHTML = '<option value="">Select Course</option>' + courses.map(c => `<option value="${c._id}">${c.name} (${c.code}) - ${c.departmentId?.name || ''}</option>`).join('');
+        const filterCourse = document.getElementById("filterCourse");
+        if (filterCourse) filterCourse.innerHTML = '<option value="">All Courses</option>' + courses.map(c => `<option value="${c._id}">${c.name}</option>`).join('');
+      }
+    } catch (error) { console.error("Error loading courses:", error); }
+  }
+
+  async function loadCourseStudents() {
+    const courseId = document.getElementById("courseSelect").value;
+    if (!courseId) return;
+    try {
+      const token = localStorage.getItem("token");
+      const date = document.getElementById("attendanceDate").value || new Date().toISOString().split('T')[0];
+      const res = await fetch(`${BASE_URL}/api/attendance/course/${courseId}?date=${date}`, { headers: { Authorization: token } });
+      if (res.ok) {
+        const data = await res.json();
+        currentStudents = data.students;
+        renderAttendanceTable(currentStudents);
+        updateStats(currentStudents);
+        if (data.stats) {
+          document.getElementById("attendanceRate").innerText = `${data.stats.attendanceRate}%`;
+        }
+      } else { showToast("Failed to load students", "danger"); }
+    } catch (error) { console.error("Error loading students:", error); showToast("Error loading students", "danger"); }
+  }
+
+  async function loadExistingAttendance() {
+    const courseId = document.getElementById("courseSelect").value;
+    const date = document.getElementById("attendanceDate").value;
+    if (!courseId || !date) { showToast("Please select course and date", "danger"); return; }
+    await loadCourseStudents();
+  }
+
+  async function autoMarkAttendance() {
+    const date = document.getElementById("attendanceDate").value;
+    if (!date) { showToast("Please select date", "danger"); return; }
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BASE_URL}/api/attendance/auto-mark`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: token },
+        body: JSON.stringify({ date })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        showToast(data.message, "success");
+        await loadCourseStudents();
+      } else { showToast("Failed to auto-mark attendance", "danger"); }
+    } catch (error) { showToast("Error auto-marking attendance", "danger"); }
+  }
+
+  function renderAttendanceTable(students) {
+    const tbody = document.getElementById("studentAttendanceTable");
+    if (!students || students.length === 0) { tbody.innerHTML = '<td><td colspan="6" class="text-center py-5">No students found</td></tr>'; return; }
+    tbody.innerHTML = students.map((s, index) => `
+      <tr>
+        <td>${index + 1}</td>
+        <td><strong>${escapeHtml(s.name)}</strong></td>
+        <td>${escapeHtml(s.email)}</td>
+        <td>${s.rollNumber || '—'}</td>
+        <td><select id="status-${s.studentId}" class="form-select" style="width: 130px; border-radius: 30px;">
+          <option value="Present" ${s.status === 'Present' ? 'selected' : ''}>✓ Present</option>
+          <option value="Absent" ${s.status === 'Absent' ? 'selected' : ''}>✗ Absent</option>
+          <option value="Late" ${s.status === 'Late' ? 'selected' : ''}>⏰ Late</option>
+          <option value="Excused" ${s.status === 'Excused' ? 'selected' : ''}>📝 Excused</option>
+        </select></td>
+        <td><div class="d-flex gap-1"><button class="btn btn-sm btn-outline-success" onclick="setStatus('${s.studentId}', 'Present')"><i class="fas fa-check"></i></button><button class="btn btn-sm btn-outline-danger" onclick="setStatus('${s.studentId}', 'Absent')"><i class="fas fa-times"></i></button><button class="btn btn-sm btn-outline-warning" onclick="setStatus('${s.studentId}', 'Late')"><i class="fas fa-clock"></i></button></div></td>
+      </tr>
+    `).join('');
+  }
+
+  function setStatus(studentId, status) { const select = document.getElementById(`status-${studentId}`); if (select) select.value = status; updateStats(currentStudents); }
+  function markAllPresent() { currentStudents.forEach(s => setStatus(s.studentId, 'Present')); }
+  function markAllAbsent() { currentStudents.forEach(s => setStatus(s.studentId, 'Absent')); }
+  function markAllLate() { currentStudents.forEach(s => setStatus(s.studentId, 'Late')); }
+
+  function updateStats(students) {
+    if (!students || students.length === 0) return;
+    let present = 0, absent = 0;
+    students.forEach(s => { const status = document.getElementById(`status-${s.studentId}`)?.value || s.status; if (status === 'Present') present++; else if (status === 'Absent') absent++; });
+    document.getElementById("totalStudents").innerText = students.length;
+    document.getElementById("presentToday").innerText = present;
+    document.getElementById("absentToday").innerText = absent;
+    const attendanceRate = ((present / students.length) * 100).toFixed(1);
+    document.getElementById("attendanceRate").innerText = `${attendanceRate}%`;
+  }
+
+  async function submitAttendance() {
+    const courseId = document.getElementById("courseSelect").value;
+    const date = document.getElementById("attendanceDate").value;
+    const remarks = document.getElementById("remarks").value;
+    if (!courseId || !date) { showToast("Please select course and date", "danger"); return; }
+    const attendanceRecords = currentStudents.map(s => ({ studentId: s.studentId, status: document.getElementById(`status-${s.studentId}`).value }));
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BASE_URL}/api/attendance`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: token }, body: JSON.stringify({ courseId, date, attendanceRecords, remarks }) });
+      if (res.ok) { const data = await res.json(); showToast(`${data.message} (${data.stats?.attendanceRate}% rate)`, "success"); await loadCourseStudents(); } 
+      else { const error = await res.json(); showToast(error.error || "Failed to submit attendance", "danger"); }
+    } catch (error) { showToast("Error submitting attendance", "danger"); }
+  }
+
+  async function loadStudentAttendance() {
+    const studentId = document.getElementById("studentSelect").value;
+    const courseId = document.getElementById("filterCourse").value;
+    const startDate = document.getElementById("startDate").value;
+    const endDate = document.getElementById("endDate").value;
+    if (!studentId) { showToast("Please select a student", "warning"); return; }
+    try {
+      const token = localStorage.getItem("token");
+      let url = `${BASE_URL}/api/attendance/student/${studentId}`;
+      const params = [];
+      if (courseId) params.push(`courseId=${courseId}`);
+      if (startDate) params.push(`startDate=${startDate}`);
+      if (endDate) params.push(`endDate=${endDate}`);
+      if (params.length) url += `?${params.join('&')}`;
+      const res = await fetch(url, { headers: { Authorization: token } });
+      if (res.ok) { const data = await res.json(); renderStudentAttendance(data); updateAttendanceChart(data.summary); }
+    } catch (error) { console.error("Error loading student attendance:", error); }
+  }
+
+  function renderStudentAttendance(data) {
+    const summary = data.summary;
+    const records = data.attendanceRecords;
+    document.getElementById("summaryCards").innerHTML = `
+      <div class="col-md-3 mb-3"><div class="stat-card"><h6 class="text-muted">Total Classes</h6><h3>${summary.totalClasses}</h3></div></div>
+      <div class="col-md-3 mb-3"><div class="stat-card"><h6 class="text-muted">Present</h6><h3 class="text-success">${summary.present}</h3></div></div>
+      <div class="col-md-3 mb-3"><div class="stat-card"><h6 class="text-muted">Late</h6><h3 class="text-warning">${summary.late}</h3></div></div>
+      <div class="col-md-3 mb-3"><div class="stat-card"><h6 class="text-muted">Percentage</h6><h3 class="text-primary">${summary.percentage}%</h3></div></div>`;
+    const tbody = document.getElementById("studentAttendanceRecords");
+    if (!records || records.length === 0) { tbody.innerHTML = '<tr><td colspan="5" class="text-center py-5">No attendance records found</td></tr>'; return; }
+    tbody.innerHTML = records.map(r => `<tr><td>${new Date(r.date).toLocaleDateString()}</td><td>${r.courseId?.name || 'N/A'}</td><td><span class="status-badge status-${r.status.toLowerCase()}">${r.status}</span></td><td>${r.remarks || '—'}</td><td>${r.markedBy?.name || 'System'}</td></tr>`).join('');
+  }
+
+  function updateAttendanceChart(summary) {
+    const ctx = document.getElementById('attendanceChart').getContext('2d');
+    if (attendanceChart) attendanceChart.destroy();
+    attendanceChart = new Chart(ctx, { type: 'doughnut', data: { labels: ['Present', 'Late', 'Absent', 'Excused'], datasets: [{ data: [summary.present, summary.late, summary.absent, summary.excused], backgroundColor: ['#28a745', '#ffc107', '#dc3545', '#17a2b8'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom' } } } });
+  }
+
+  async function loadStudentsForDropdown() {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BASE_URL}/api/students`, { headers: { Authorization: token } });
+      if (res.ok) { const students = await res.json(); document.getElementById("studentSelect").innerHTML = '<option value="">Select Student</option>' + students.map(s => `<option value="${s._id}">${s.name} (${s.email})</option>`).join(''); }
+    } catch (error) { console.error("Error loading students:", error); }
+  }
+
+  function switchView(view) {
+    if (view === 'staff') {
+      document.getElementById("staffView").style.display = "block";
+      document.getElementById("studentView").style.display = "none";
+      document.getElementById("staffViewBtn").classList.add("active");
+      document.getElementById("studentViewBtn").classList.remove("active");
+    } else {
+      document.getElementById("staffView").style.display = "none";
+      document.getElementById("studentView").style.display = "block";
+      document.getElementById("staffViewBtn").classList.remove("active");
+      document.getElementById("studentViewBtn").classList.add("active");
+      loadStudentsForDropdown();
+    }
+  }
+
+  function escapeHtml(str) { if (!str) return ''; return String(str).replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+  function logout() { localStorage.clear(); window.location.href = "login.html"; }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    const token = localStorage.getItem("token");
+    if (!token) { window.location.href = "login.html"; return; }
+    document.getElementById("attendanceDate").value = new Date().toISOString().split('T')[0];
+    await loadStaffInfo();
+    await loadCourses();
+    switchView('staff');
+  });
+</script>
+
+    <script src="/client/admin/components/sidebar.js"></script>
+
+
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CMS | User Management</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7fc; }
+
+    .main-content {
+      margin-left: 280px;
+      padding: 30px 40px;
+      min-height: 100vh;
+    }
+
+    .form-card {
+      border-radius: 20px;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+    
+    .form-card .card-header {
+      background: #f8fafc;
+      padding: 20px;
+      border-bottom: 1px solid #eef2f6;
+    }
+    
+    .premium-table {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      width: 100%;
+    }
+    
+    .premium-table thead th {
+      background: #f8fafc;
+      padding: 15px;
+      font-weight: 600;
+    }
+    
+    .premium-table tbody td {
+      padding: 15px;
+      vertical-align: middle;
+    }
+
+    .menu-toggle {
+      display: none;
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1001;
+      background: #2c7da0;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .admin-sidebar {
+        transform: translateX(-100%);
+        width: 260px;
+      }
+      .main-content {
+        margin-left: 0;
+        padding: 20px;
+        padding-top: 70px;
+      }
+      .menu-toggle {
+        display: block;
+      }
+      .admin-sidebar.show {
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<button class="menu-toggle" onclick="toggleSidebar()">
+  <i class="fas fa-bars"></i>
+</button>
+   <div id="sidebar-container"></div>
+
+
+<div class="main-content">
+  <h3><i class="fas fa-users me-2"></i> User Management</h3>
+  <p>Manage staff and faculty accounts (Admin only)</p>
+
+  <!-- Add User Form -->
+  <div class="form-card">
+    <div class="card-header">
+      <h5><i class="fas fa-user-plus"></i> Add New Staff/Faculty</h5>
+    </div>
+    <div class="p-4">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <input type="text" id="userName" class="form-control" placeholder="Full Name">
+        </div>
+        <div class="col-md-3">
+          <input type="email" id="userEmail" class="form-control" placeholder="Email">
+        </div>
+        <div class="col-md-2">
+          <input type="password" id="userPassword" class="form-control" placeholder="Password">
+        </div>
+        <div class="col-md-2">
+          <select id="userRole" class="form-select">
+            <option value="staff">Staff</option>
+            <option value="faculty">Faculty</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select id="userDepartment" class="form-select">
+            <option value="">Select Department</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <button onclick="addUser()" class="btn btn-primary w-100">Add User</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users List -->
+  <div class="form-card">
+    <div class="card-header">
+      <h5><i class="fas fa-list"></i> All Staff & Faculty</h5>
+    </div>
+    <div style="overflow-x: auto;">
+      <table class="premium-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Department</th>
+            <th>Created At</th>
+            <th>Actions</th>
+           </tr>
+        </thead>
+        <tbody id="usersTable">
+          <tr>
+            <td colspan="6" class="text-center">Loading...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const BASE_URL = "http://localhost:8000";
+
+  function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("show");
+  }
+
+  async function loadDepartments() {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BASE_URL}/api/departments`, {
+        headers: { Authorization: token }
+      });
+      if (res.ok) {
+        const departments = await res.json();
+        const deptSelect = document.getElementById("userDepartment");
+        deptSelect.innerHTML = '<option value="">Select Department</option>' + 
+          departments.map(d => `<option value="${d._id}">${d.name} (${d.code})</option>`).join('');
+      }
+    } catch (error) {
+      console.error("Error loading departments:", error);
+    }
+  }
+
+  async function loadUsers() {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BASE_URL}/api/auth/users`, {
+        headers: { Authorization: token }
+      });
+      
+      if (res.ok) {
+        const users = await res.json();
+        renderUsers(users);
+      } else if (res.status === 403) {
+        alert("Access denied. Admin only.");
+        window.location.href = "dashboard.html";
+      } else {
+        console.error("Failed to load users");
+      }
+    } catch (error) {
+      console.error("Error loading users:", error);
+      document.getElementById("usersTable").innerHTML = '<tr><td colspan="6" class="text-center text-danger">Failed to load users</td></tr>';
+    }
+  }
+
+  function renderUsers(users) {
+    const tbody = document.getElementById("usersTable");
+    if (!users || users.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center">No users found</td></tr>';
+      return;
+    }
+    
+    tbody.innerHTML = users.map(user => `
+      <tr>
+        <td><strong>${escapeHtml(user.name)}</strong></td>
+        <td>${escapeHtml(user.email)}</td>
+        <td><span class="badge bg-${user.role === 'admin' ? 'danger' : 'primary'}">${user.role.toUpperCase()}</span></td>
+        <td>${user.departmentId?.name || '-'}</td>
+        <td><small>${new Date(user.createdAt).toLocaleDateString()}</small></td>
+        <td>
+          <button class="btn btn-sm btn-danger" onclick="deleteUser('${user._id}')">
+            <i class="fas fa-trash"></i> Delete
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function addUser() {
+    const name = document.getElementById("userName").value.trim();
+    const email = document.getElementById("userEmail").value.trim();
+    const password = document.getElementById("userPassword").value;
+    const role = document.getElementById("userRole").value;
+    const departmentId = document.getElementById("userDepartment").value;
+
+    if (!name || !email || !password) {
+      alert("Please fill all required fields (Name, Email, Password)");
+      return;
+    }
+
+    if (password.length < 6) {
+      alert("Password must be at least 6 characters long");
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+    
+    try {
+      const res = await fetch(`${BASE_URL}/api/auth/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: token
+        },
+        body: JSON.stringify({ 
+          name, 
+          email, 
+          password, 
+          role,
+          departmentId: departmentId || null
+        })
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        alert(`User "${data.user.name}" added successfully!`);
+        // Clear form
+        document.getElementById("userName").value = "";
+        document.getElementById("userEmail").value = "";
+        document.getElementById("userPassword").value = "";
+        document.getElementById("userDepartment").value = "";
+        // Reload users list
+        loadUsers();
+      } else {
+        const error = await res.json();
+        alert(error.error || "Failed to add user");
+      }
+    } catch (error) {
+      console.error("Error adding user:", error);
+      alert("Network error. Please try again.");
+    }
+  }
+
+  async function deleteUser(id) {
+    if (!confirm("Are you sure you want to delete this user? This action cannot be undone.")) return;
+    
+    const token = localStorage.getItem("token");
+    try {
+      const res = await fetch(`${BASE_URL}/api/auth/users/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: token }
+      });
+      
+      if (res.ok) {
+        alert("User deleted successfully");
+        loadUsers();
+      } else {
+        const error = await res.json();
+        alert(error.error || "Failed to delete user");
+      }
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      alert("Network error. Please try again.");
+    }
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = "login.html";
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  // Check authentication and role
+  document.addEventListener("DOMContentLoaded", async () => {
+    const token = localStorage.getItem("token");
+    const role = localStorage.getItem("userRole");
+    
+    if (!token) {
+      window.location.href = "login.html";
+      return;
+    }
+    
+    if (role !== "admin") {
+      alert("Access denied. Admin only.");
+      window.location.href = "dashboard.html";
+      return;
+    }
+    
+    await loadDepartments();
+    await loadUsers();
+  });
+</script>
+    <script src="/client/admin/components/sidebar.js"></script>
+
+</body>
+</html>
